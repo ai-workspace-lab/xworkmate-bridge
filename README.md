@@ -150,6 +150,11 @@ Optional workflow input:
 ## Environment
 
 - `ACP_LISTEN_ADDR`: listen address for `serve` mode, default `127.0.0.1:8787`
-- `DEEPSEEK_HARNESS_RPC_URL` / `OPENCODE_ACP_RPC_URL`: WebSocket URLs of `xworkmate-go-core adapter acp-agent` in front of `dsh --profile acp` and `opencode acp`
+- `BRIDGE_ROUTER_TYPE=dsh`: default gateway provider is `dsh`, which uses the official DeepSeek Harness ACP path below (not HTTP `:3000` / `POST /rpc` / `GET /health`; those were falsified against `@deepseek-ai/dsh@latest`)
+- `DEEPSEEK_HARNESS_RPC_URL` / yaml `deepseek_harness_url`: WebSocket URL of `xworkmate-go-core adapter acp-agent` in front of official `dsh --profile acp` (ACP stdio). Typical value: `ws://127.0.0.1:8795/acp`. Track npm `@deepseek-ai/dsh@latest`; do not pin or fork.
+- `UPSTREAM_AUTHORIZATION_HEADER`: Bearer token the Bridge sends to the acp-agent adapter; must match `ACP_AGENT_ADAPTER_AUTH_TOKEN` on the adapter process
+- `OPENCODE_ACP_RPC_URL`: WebSocket URL of `adapter acp-agent` in front of `opencode acp`
+- Adapter process (separate from `serve`):
+  `ACP_AGENT_ADAPTER_AUTH_TOKEN=... xworkmate-go-core adapter acp-agent --command dsh --args "--profile acp" --provider-id deepseek-harness --listen 127.0.0.1:8795`
 - `OUTPUT_DIR`: optional output directory for `make build`
 - `OUTPUT_PATH`: optional explicit build path for `make build`

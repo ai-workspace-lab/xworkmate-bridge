@@ -21,8 +21,11 @@ static bearer validation.
   `local-single-user`. Bearer values are never used as durable identity. Keep this
   value unchanged during token rotation. Changing it deliberately isolates history;
   it is an administrator setting, never a request header or client-supplied owner.
-- `BRIDGE_ROUTER_TYPE=dsh` and `BRIDGE_DSH_HARNESS_URL`: select/configure the existing
-  DSH executor. Model selection remains in the existing resolver/catalog.
+- `BRIDGE_ROUTER_TYPE=dsh` and `DEEPSEEK_HARNESS_RPC_URL` (yaml `deepseek_harness_url`):
+  select the official DSH executor, `dsh --profile acp` behind `adapter acp-agent`
+  (WebSocket, typically `ws://127.0.0.1:8795/acp`). Do not use
+  `BRIDGE_DSH_HARNESS_URL=http://127.0.0.1:3000` or assume `POST /rpc` / `GET /health`.
+  Model selection remains in the existing resolver/catalog.
 
 The provider initializes lazily, creates the `bridge_local_sessions`,
 `bridge_local_runs`, `bridge_local_events` and `bridge_local_cancel_requests` tables, and fails closed
