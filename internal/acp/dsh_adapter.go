@@ -15,6 +15,13 @@ import (
 	"xworkmate-bridge/internal/shared"
 )
 
+// dshAdapter is a leftover HTTP JSON-RPC client (GET /health, POST /rpc with
+// session/new|prompt|cancel|close). Official @deepseek-ai/dsh (including
+// `dsh web` and `dsh --profile acp`) does not implement that contract, and
+// the default http://127.0.0.1:3000 must not be assumed. BRIDGE_ROUTER_TYPE=dsh
+// uses the official ACP path (acpAgentCompat + DEEPSEEK_HARNESS_RPC_URL) unless
+// an explicit http(s) BRIDGE_DSH_HARNESS_URL is still configured for a
+// non-official harness.
 type dshAdapter struct {
 	providerID string
 	label      string
@@ -41,7 +48,10 @@ func newDSHAdapter(provider syncedProvider) ProviderCompat {
 }
 
 func resolveDSHHarnessEndpoint() string {
+	// Official automation is ACP stdio behind the acp-agent WebSocket.
 	for _, env := range []string{
+		"DEEPSEEK_HARNESS_RPC_URL",
+		"DEEPSEEK_HARNESS_URL",
 		"BRIDGE_DSH_HARNESS_URL",
 		"DSH_HARNESS_URL",
 		"DSH_RPC_URL",
@@ -50,7 +60,7 @@ func resolveDSHHarnessEndpoint() string {
 			return val
 		}
 	}
-	return "http://127.0.0.1:3000"
+	return ""
 }
 
 func (a *dshAdapter) ID() string {

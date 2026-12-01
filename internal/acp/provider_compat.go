@@ -95,6 +95,11 @@ func newProviderCompat(provider syncedProvider) ProviderCompat {
 	case "deepseek-harness", "opencode-acp":
 		return &acpAgentCompat{externalACPCompat: base}
 	case "dsh":
+		// Official DSH is `dsh --profile acp` behind adapter acp-agent (WebSocket).
+		// Keep the leftover HTTP adapter only for an explicit http(s) endpoint.
+		if isWebSocketRPCURL(base.endpoint) || strings.TrimSpace(base.endpoint) == "" {
+			return &acpAgentCompat{externalACPCompat: base}
+		}
 		return newDSHAdapter(provider)
 	case "dsbot":
 		return newDSBotAdapter(provider)
@@ -559,17 +564,24 @@ func (c *externalACPCompat) rpcCall(ctx context.Context, method string, params m
 	}
 }
 
-func (c *externalACPCompat) transport() string {
-	parsed, err := url.Parse(strings.TrimSpace(c.endpoint))
+func isWebSocketRPCURL(raw string) bool {
+	parsed, err := url.Parse(strings.TrimSpace(raw))
 	if err != nil {
-		return "http"
+		return false
 	}
 	switch strings.ToLower(parsed.Scheme) {
 	case "ws", "wss":
-		return "ws"
+		return true
 	default:
-		return "http"
+		return false
 	}
+}
+
+func (c *externalACPCompat) transport() string {
+	if isWebSocketRPCURL(c.endpoint) {
+		return "ws"
+	}
+	return "http"
 }
 
 func (c *externalACPCompat) callHTTPRPC(ctx context.Context, method string, params map[string]any) (map[string]any, error) {

@@ -40,7 +40,15 @@ func (s *Server) Bootstrap() {
 	}
 
 	if _, ok := s.providers["dsh"]; !ok {
-		s.providers["dsh"] = newDSHAdapter(syncedProvider{ProviderID: "dsh", Label: "DeepSeek Harness", Endpoint: resolveDSHHarnessEndpoint(), Enabled: true})
+		if endpoint := resolveDSHHarnessEndpoint(); endpoint != "" {
+			s.providers["dsh"] = newProviderCompat(syncedProvider{
+				ProviderID:          "dsh",
+				Label:               "DeepSeek Harness",
+				Endpoint:            endpoint,
+				AuthorizationHeader: bridgeUpstreamAuthorizationHeader(),
+				Enabled:             true,
+			})
+		}
 	}
 	if _, ok := s.providers["dsbot"]; !ok {
 		s.providers["dsbot"] = newDSBotAdapter(syncedProvider{ProviderID: "dsbot", Label: "DeepSeek Bot", Endpoint: resolveDSBotEndpoint(), Enabled: true})
@@ -54,7 +62,7 @@ func (s *Server) Bootstrap() {
 			"providerDisplay": map[string]any{"logoEmoji": "🦞"},
 		},
 	}
-	if isDSHRouterEnabled() || os.Getenv("BRIDGE_DSH_HARNESS_URL") != "" {
+	if isDSHRouterEnabled() || os.Getenv("DEEPSEEK_HARNESS_RPC_URL") != "" || os.Getenv("BRIDGE_DSH_HARNESS_URL") != "" {
 		gatewayProviders = []any{
 			map[string]any{
 				"providerId":      "dsh",

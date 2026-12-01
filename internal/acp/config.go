@@ -233,7 +233,19 @@ func newProductionProviderCatalogFromConfig(config *BridgeConfig) (*BridgeConfig
 		},
 	}
 
+	// Gateway provider "dsh" is added only when the DSH router or an explicit
+	// DSH URL is requested. That keeps the default single-agent catalog at the
+	// six example-config providers. When BRIDGE_ROUTER_TYPE=dsh, the endpoint
+	// prefers the official acp-agent WebSocket over leftover HTTP URLs.
 	if isDSHRouterEnabled() || config.Upstream.DSHURL != "" || os.Getenv("BRIDGE_DSH_HARNESS_URL") != "" || os.Getenv("DSH_HARNESS_URL") != "" {
+		dshYAML := config.Upstream.DSHURL
+		dshEnv := []string{"BRIDGE_DSH_HARNESS_URL", "DSH_HARNESS_URL", "DSH_RPC_URL"}
+		if isDSHRouterEnabled() {
+			if official := strings.TrimSpace(config.Upstream.DeepSeekHarnessURL); official != "" {
+				dshYAML = official
+			}
+			dshEnv = []string{"DEEPSEEK_HARNESS_RPC_URL", "DEEPSEEK_HARNESS_URL", "BRIDGE_DSH_HARNESS_URL", "DSH_HARNESS_URL", "DSH_RPC_URL"}
+		}
 		providers = append(providers,
 			struct {
 				id      string
@@ -243,8 +255,8 @@ func newProductionProviderCatalogFromConfig(config *BridgeConfig) (*BridgeConfig
 			}{
 				id:      "dsh",
 				label:   "DeepSeek Harness",
-				yaml:    config.Upstream.DSHURL,
-				envKeys: []string{"BRIDGE_DSH_HARNESS_URL", "DSH_HARNESS_URL", "DSH_RPC_URL"},
+				yaml:    dshYAML,
+				envKeys: dshEnv,
 			},
 			struct {
 				id      string

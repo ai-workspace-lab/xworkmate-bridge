@@ -80,6 +80,17 @@ func newStdioAgent(command string, args []string, dir string) *stdioAgent {
 	}
 }
 
+// NewStdioAgent constructs an ACP v1 stdio child process (for example
+// `dsh --profile acp`). The process is started lazily on the first RPC.
+func NewStdioAgent(command string, args []string, dir string) *stdioAgent {
+	return newStdioAgent(command, args, dir)
+}
+
+// Close closes the agent child process.
+func (a *stdioAgent) Close() error {
+	return a.close()
+}
+
 func (a *stdioAgent) start() error {
 	a.startMu.Lock()
 	defer a.startMu.Unlock()
